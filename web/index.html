@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Refact AI · 模型体验</title>
+    <link rel="stylesheet" href="/styles.css?v=0.5" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Refact AI 模型体验">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span class="brand-copy">
+            <strong>Refact AI</strong>
+            <small>模型体验</small>
+          </span>
+        </a>
+
+        <nav class="mode-tabs" aria-label="模型类型">
+          <button class="mode-tab active" data-mode="text">
+            <span class="mode-icon">T</span>文本模型
+          </button>
+          <button class="mode-tab" data-mode="speech">
+            <span class="mode-icon">A</span>语音模型
+          </button>
+          <button class="mode-tab" data-mode="vision">
+            <span class="mode-icon">V</span>视觉模型
+          </button>
+          <button class="mode-tab" data-mode="omni">
+            <span class="mode-icon">O</span>全模态
+          </button>
+        </nav>
+
+        <div class="top-actions">
+          <button class="guide-button" id="guideButton" type="button">功能测试</button>
+          <button class="status-pill" id="statusButton" type="button">
+            <span class="status-dot"></span>
+            <span id="statusText">正在连接</span>
+          </button>
+          <button class="icon-button" id="newChatButton" title="新建会话" aria-label="新建会话">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <aside class="config-panel">
+        <div class="config-scroll">
+          <section class="config-section model-section">
+            <div class="section-heading">
+              <span>当前模型</span>
+              <span class="mini-badge" id="modelBadge">DEMO</span>
+            </div>
+            <label class="select-wrap" for="modelSelect">
+              <select id="modelSelect" aria-label="选择模型"></select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+            </label>
+            <p class="model-description" id="modelDescription">正在载入模型目录…</p>
+          </section>
+
+          <section class="config-section" id="providerSection">
+            <div class="section-heading"><span>能力状态</span></div>
+            <div class="provider-grid">
+              <div class="provider-item" data-provider="dashscope">
+                <span class="provider-symbol">Q</span>
+                <div><strong>百炼</strong><small>未检测</small></div>
+              </div>
+              <div class="provider-item" data-provider="iflytek">
+                <span class="provider-symbol">讯</span>
+                <div><strong>讯飞</strong><small>未检测</small></div>
+              </div>
+              <div class="provider-item" data-provider="oss">
+                <span class="provider-symbol">OS</span>
+                <div><strong>对象存储</strong><small>未检测</small></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="config-section chat-only">
+            <div class="section-heading">
+              <span>系统提示词</span>
+              <button class="text-button" id="clearPromptButton" type="button">清空</button>
+            </div>
+            <textarea
+              id="systemPrompt"
+              class="prompt-editor"
+              rows="5"
+              placeholder="定义模型的角色、边界和回答方式…"
+            ></textarea>
+            <div class="prompt-presets">
+              <button type="button" data-prompt="你是一名严谨的技术助手。先给出结论，再解释关键依据；信息不足时明确说明。">技术助手</button>
+              <button type="button" data-prompt="你是一名产品经理。请从用户价值、实现成本、风险和验收标准四个方面分析问题。">产品分析</button>
+              <button type="button" data-prompt="请像耐心的老师一样讲解。使用简洁的中文，并通过一个具体例子帮助我理解。">教学讲解</button>
+            </div>
+          </section>
+
+          <section class="config-section chat-only">
+            <div class="section-heading">
+              <span>运行参数</span>
+              <button class="text-button" id="resetParamsButton" type="button">重置</button>
+            </div>
+            <div id="parameterControls" class="parameter-list"></div>
+          </section>
+
+          <section class="config-section speech-only" hidden>
+            <div class="section-heading">
+              <span>语音设置</span>
+              <span class="mini-badge warm">讯飞</span>
+            </div>
+            <label class="field-label" for="voiceSelect">音色</label>
+            <label class="select-wrap" for="voiceSelect">
+              <select id="voiceSelect"></select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+            </label>
+            <div class="voice-meta" id="voiceMeta">正在载入音色目录…</div>
+            <div class="voice-actions">
+              <button type="button" id="voicePreviewButton">试听当前音色</button>
+              <span>目录来自讯飞已授权音色</span>
+            </div>
+            <div class="compact-parameters">
+              <label>
+                <span>语速 <output id="speedValue">50</output></span>
+                <input id="speed" type="range" min="0" max="100" value="50" />
+              </label>
+              <label>
+                <span>音量 <output id="volumeValue">50</output></span>
+                <input id="volume" type="range" min="0" max="100" value="50" />
+              </label>
+              <label>
+                <span>音调 <output id="pitchValue">50</output></span>
+                <input id="pitch" type="range" min="0" max="100" value="50" />
+              </label>
+            </div>
+          </section>
+
+          <section class="config-section chat-only">
+            <div class="section-heading"><span>附件</span></div>
+            <label class="upload-drop" id="uploadDrop" for="fileInput">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" />
+              </svg>
+              <span><strong>添加本地文件</strong><small id="uploadHint">图片、音频、视频或文本</small></span>
+              <input id="fileInput" type="file" multiple hidden />
+            </label>
+            <div class="upload-list" id="uploadList"></div>
+          </section>
+        </div>
+        <div class="config-footer">
+          <span class="footer-pulse"></span>
+          <span id="storageLabel">存储检测中</span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="chat-workspace" id="chatWorkspace">
+          <div class="messages" id="messages">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-orbit" aria-hidden="true">
+                <span class="orbit orbit-one"></span>
+                <span class="orbit orbit-two"></span>
+                <span class="orbit-core">R</span>
+              </div>
+              <p class="eyebrow">MULTIMODAL MODEL LAB</p>
+              <h1>把模型能力，<em>放到眼前比较。</em></h1>
+              <p class="empty-lead" id="emptyLead">
+                调整系统提示词与采样参数，观察每一次输入如何影响模型输出。
+              </p>
+              <div class="suggestion-grid" id="suggestionGrid">
+                <button type="button" data-prompt="用三条要点解释大语言模型中的 temperature 参数。">
+                  <span class="suggestion-index">01</span>
+                  <strong>解释模型参数</strong>
+                  <small>temperature 对生成结果有什么影响？</small>
+                </button>
+                <button type="button" data-prompt="请给我一个面向高校教学的 AI 助手产品设计方案，包含三个核心场景。">
+                  <span class="suggestion-index">02</span>
+                  <strong>设计一个教学助手</strong>
+                  <small>从实际场景出发梳理产品边界</small>
+                </button>
+                <button type="button" data-prompt="请比较文本、视觉和全模态模型在选型时最关键的三项指标。">
+                  <span class="suggestion-index">03</span>
+                  <strong>比较多模态模型</strong>
+                  <small>建立一张可执行的模型选型清单</small>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-shell">
+            <div class="attachment-strip" id="attachmentStrip"></div>
+            <div class="composer">
+              <button class="composer-action" id="attachButton" type="button" title="添加附件" aria-label="添加附件">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m20.5 11.5-8.8 8.8a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 1 1 5.7 5.7l-9.2 9.2a2 2 0 1 1-2.8-2.8l8.5-8.5" />
+                </svg>
+              </button>
+              <textarea id="messageInput" rows="1" placeholder="给模型发送一条消息…"></textarea>
+              <div class="composer-bottom">
+                <span class="composer-tip">Enter 发送 · Shift + Enter 换行</span>
+                <button class="send-button" id="sendButton" type="button" aria-label="发送">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="disclaimer">模型生成内容可能不准确，请结合业务场景核验。</p>
+          </div>
+        </section>
+
+        <section class="speech-workspace" id="speechWorkspace" hidden>
+          <div class="speech-hero">
+            <p class="eyebrow">SPEECH STUDIO</p>
+            <h1>听见输入，也让文字<em>开口表达。</em></h1>
+            <p>使用讯飞语音能力完成中文转写与音色合成。</p>
+          </div>
+          <div class="speech-grid">
+            <article class="speech-card asr-card">
+              <div class="speech-card-head">
+                <div>
+                  <span class="speech-step">01</span>
+                  <h2>语音识别</h2>
+                </div>
+                <span class="tag">ASR</span>
+              </div>
+              <div class="recorder">
+                <div class="recording-visual" id="recordingVisual">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <strong id="recordLabel">点击开始录音</strong>
+                <small id="recordTimer">建议 60 秒以内</small>
+              </div>
+              <button class="primary-wide" id="recordButton" type="button">
+                <span class="record-dot"></span>开始录音
+              </button>
+              <div class="or-divider"><span>或上传音频</span></div>
+              <button class="secondary-wide" id="asrUploadButton" type="button">选择 WAV / MP3 文件</button>
+              <div class="transcript-box">
+                <div class="transcript-head">
+                  <span>转写结果</span>
+                  <button type="button" id="copyTranscriptButton">复制</button>
+                </div>
+                <textarea id="transcript" rows="5" placeholder="识别后的文字会出现在这里…"></textarea>
+              </div>
+            </article>
+
+            <article class="speech-card tts-card">
+              <div class="speech-card-head">
+                <div>
+                  <span class="speech-step">02</span>
+                  <h2>语音合成</h2>
+                </div>
+                <span class="tag coral">TTS</span>
+              </div>
+              <textarea
+                class="tts-text"
+                id="ttsText"
+                rows="7"
+                placeholder="输入需要合成的文字…"
+              >欢迎体验 Refact AI 多模态模型工作台。你可以调整音色、语速和音调，试听不同表达效果。</textarea>
+              <div class="tts-toolbar">
+                <span id="ttsVoiceSummary">讯飞小燕 · 中文</span>
+                <span id="ttsCount">0 字</span>
+              </div>
+              <div class="audio-player">
+                <button id="ttsPlayButton" type="button" aria-label="播放合成语音">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>
+                </button>
+                <div class="audio-track" id="audioTrack">
+                  <span class="audio-progress" id="audioProgress"></span>
+                  <span class="audio-thumb" id="audioThumb"></span>
+                </div>
+                <audio id="audioPlayer" preload="metadata"></audio>
+                <a id="ttsDownload" class="download-link" href="#" download="speech.mp3" aria-label="下载音频">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
+                </a>
+              </div>
+              <button class="primary-wide coral-button" id="ttsButton" type="button">
+                生成语音
+                <span class="button-spinner" hidden></span>
+              </button>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <aside class="inspector" id="inspector">
+        <div class="inspector-head">
+          <div><small>RUN INSPECTOR</small><h2>调用详情</h2></div>
+          <button class="icon-button" id="closeInspectorButton" aria-label="关闭调用详情">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="inspector-empty" id="inspectorEmpty">
+          <span>JSON</span>
+          <p>完成一次模型调用后，可在这里查看参数、耗时与用量。</p>
+        </div>
+        <div class="inspector-content" id="inspectorContent" hidden></div>
+      </aside>
+    </div>
+
+    <dialog class="guide-dialog" id="guideDialog">
+      <div class="guide-head">
+        <div>
+          <small>TEST CHECKLIST</small>
+          <h2>功能测试指南</h2>
+        </div>
+        <button class="icon-button" id="closeGuideButton" type="button" aria-label="关闭测试指南">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="guide-body">
+        <div class="guide-providers">
+          <div class="guide-provider" data-guide-provider="dashscope"><strong>百炼模型</strong><span>检测中</span></div>
+          <div class="guide-provider" data-guide-provider="iflytek"><strong>讯飞语音</strong><span>检测中</span></div>
+          <div class="guide-provider" data-guide-provider="oss"><strong>OSS 文件</strong><span>检测中</span></div>
+        </div>
+        <div class="guide-list">
+          <article class="guide-step">
+            <span class="guide-step-index">01</span>
+            <div><strong>文本与参数调试</strong><p>选择 qwen-plus，输入一句话后检查流式回答、耗时与 token 用量。</p></div>
+            <button type="button" data-guide-action="text">去测试</button>
+          </article>
+          <article class="guide-step">
+            <span class="guide-step-index">02</span>
+            <div><strong>图片理解与 OSS</strong><p>选择 qwen3-vl-plus，上传一张图片，询问图片中的颜色或内容。</p></div>
+            <button type="button" data-guide-action="vision">去测试</button>
+          </article>
+          <article class="guide-step">
+            <span class="guide-step-index">03</span>
+            <div><strong>讯飞 ASR 与 TTS</strong><p>录音后停止并识别；再修改合成文本，选择音色、试听并下载。</p></div>
+            <button type="button" data-guide-action="speech">去测试</button>
+          </article>
+          <article class="guide-step">
+            <span class="guide-step-index">04</span>
+            <div><strong>全模态音频理解</strong><p>选择 qwen3.5-omni-plus，上传 WAV 音频，让它直接转写或总结内容。</p></div>
+            <button type="button" data-guide-action="omni">去测试</button>
+          </article>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+    <input id="asrFileInput" type="file" accept=".wav,.mp3,audio/*" hidden />
+    <script src="/app.js?v=0.5" defer></script>
+  </body>
+</html>
+
